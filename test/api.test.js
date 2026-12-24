@@ -82,10 +82,12 @@ describe('SurveyPulse Nigeria API', () => {
 
   it('registers an owner with httpOnly cookie and checks /api/auth/me', async () => {
     const reg = await apiRequest(baseUrl, 'POST', '/api/auth/register', {
-      name: 'Adaeze Owner',
-      email: `adaeze.${runId}@example.ng`,
-      password: 'Password123!',
-      role: 'owner'
+      body: {
+        name: 'Adaeze Owner',
+        email: `adaeze.${runId}@example.ng`,
+        password: 'Password123!',
+        role: 'owner'
+      }
     });
     assert.equal(reg.status, 201, JSON.stringify(reg.body));
     const setCookie = reg.headers.get('set-cookie') || '';
@@ -101,10 +103,12 @@ describe('SurveyPulse Nigeria API', () => {
 
   it('blocks researcher from creating a request (403 RBAC)', async () => {
     const reg = await apiRequest(baseUrl, 'POST', '/api/auth/register', {
-      name: 'Tunde Researcher',
-      email: `tunde.${runId}@example.ng`,
-      password: 'Password123!',
-      role: 'researcher'
+      body: {
+        name: 'Tunde Researcher',
+        email: `tunde.${runId}@example.ng`,
+        password: 'Password123!',
+        role: 'researcher'
+      }
     });
     assert.equal(reg.status, 201, JSON.stringify(reg.body));
     researcherCookie = extractCookie(reg);

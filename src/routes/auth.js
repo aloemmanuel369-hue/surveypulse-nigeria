@@ -9,7 +9,6 @@ const {
 } = require('../middleware/auth');
 
 const router = express.Router();
-
 const ALLOWED_SIGNUP_ROLES = new Set(['researcher', 'owner']);
 
 function normalizeEmail(email) {
@@ -17,11 +16,11 @@ function normalizeEmail(email) {
 }
 
 router.post('/register', (req, res) => {
-  const body = req.body || {};
-  const name = String(body.name || '').trim();
-  const email = normalizeEmail(body.email);
-  const password = String(body.password || '');
-  const requestedRole = String(body.role || 'researcher').trim().toLowerCase();
+  const payload = req.body && typeof req.body === 'object' ? req.body : {};
+  const name = String(payload.name || '').trim();
+  const email = normalizeEmail(payload.email);
+  const password = String(payload.password || '');
+  const requestedRole = String(payload.role || 'researcher').trim().toLowerCase();
 
   if (name.length < 2) {
     return res.status(400).json({ error: 'Name must be at least 2 characters' });
@@ -41,27 +40,18 @@ router.post('/register', (req, res) => {
 
   const passwordHash = bcrypt.hashSync(password, 10);
   const info = db
-    .prepare(
-      'INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, ?)'
-    )
+    .prepare('INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, ?)')
     .run(name, email, passwordHash, role);
 
-  const user = {
-    id: Number(info.lastInsertRowid),
-    name,
-    email,
-    role
-  };
-
-  const token = signAuthToken(user);
-  setAuthCookie(res, token);
+  const user = { id: Number(info.lastInsertRowid), name, email, role };
+  setAuthCookie(res, signAuthToken(user));
   return res.status(201).json({ user });
 });
 
 router.post('/login', (req, res) => {
-  const body = req.body || {};
-  const email = normalizeEmail(body.email);
-  const password = String(body.password || '');
+  const payload = req.body && typeof req.body === 'object' ? req.body : {};
+  const email = normalizeEmail(payload.email);
+  const password = String(payload.password || '');
 
   if (!email || !password) {
     return res.status(400).json({ error: 'Email and password are required' });
@@ -75,15 +65,8 @@ router.post('/login', (req, res) => {
     return res.status(401).json({ error: 'Invalid email or password' });
   }
 
-  const user = {
-    id: Number(row.id),
-    name: row.name,
-    email: row.email,
-    role: row.role
-  };
-
-  const token = signAuthToken(user);
-  setAuthCookie(res, token);
+  const user = { id: Number(row.id), name: row.name, email: row.email, role: row.role };
+  setAuthCookie(res, signAuthToken(user));
   return res.json({ user });
 });
 
