@@ -57,6 +57,7 @@ describe('SurveyPulse Nigeria API', () => {
   let ownerCookie;
   let researcherCookie;
   let requestId;
+  const runId = Date.now();
 
   before(async () => {
     const started = await startServer();
@@ -82,11 +83,11 @@ describe('SurveyPulse Nigeria API', () => {
   it('registers an owner with httpOnly cookie and checks /api/auth/me', async () => {
     const reg = await apiRequest(baseUrl, 'POST', '/api/auth/register', {
       name: 'Adaeze Owner',
-      email: 'adaeze.owner@example.ng',
+      email: `adaeze.${runId}@example.ng`,
       password: 'Password123!',
       role: 'owner'
     });
-    assert.equal(reg.status, 201);
+    assert.equal(reg.status, 201, JSON.stringify(reg.body));
     const setCookie = reg.headers.get('set-cookie') || '';
     assert.match(setCookie, /HttpOnly/i);
     assert.match(setCookie, /SameSite=Lax/i);
@@ -101,11 +102,11 @@ describe('SurveyPulse Nigeria API', () => {
   it('blocks researcher from creating a request (403 RBAC)', async () => {
     const reg = await apiRequest(baseUrl, 'POST', '/api/auth/register', {
       name: 'Tunde Researcher',
-      email: 'tunde.researcher@example.ng',
+      email: `tunde.${runId}@example.ng`,
       password: 'Password123!',
       role: 'researcher'
     });
-    assert.equal(reg.status, 201);
+    assert.equal(reg.status, 201, JSON.stringify(reg.body));
     researcherCookie = extractCookie(reg);
 
     const create = await apiRequest(baseUrl, 'POST', '/api/requests', {
@@ -130,7 +131,7 @@ describe('SurveyPulse Nigeria API', () => {
         deadline: '2026-07-15'
       }
     });
-    assert.equal(created.status, 201);
+    assert.equal(created.status, 201, JSON.stringify(created.body));
     requestId = created.body.request.id;
     assert.equal(created.body.request.status, 'pending');
 
@@ -142,14 +143,12 @@ describe('SurveyPulse Nigeria API', () => {
     assert.equal(filtered.status, 200);
     assert.equal(filtered.body.requests.length, 1);
 
-    // Non-owner researcher cannot change status
     const forbiddenPatch = await apiRequest(baseUrl, 'PATCH', `/api/requests/${requestId}/status`, {
       cookie: researcherCookie,
       body: { status: 'assigned' }
     });
     assert.equal(forbiddenPatch.status, 403);
 
-    // Owner can transition pending -> assigned
     const ownerPatch = await apiRequest(baseUrl, 'PATCH', `/api/requests/${requestId}/status`, {
       cookie: ownerCookie,
       body: { status: 'assigned' }
@@ -157,7 +156,6 @@ describe('SurveyPulse Nigeria API', () => {
     assert.equal(ownerPatch.status, 200);
     assert.equal(ownerPatch.body.request.status, 'assigned');
 
-    // Researcher can still add a field note
     const noteRes = await apiRequest(baseUrl, 'POST', `/api/requests/${requestId}/notes`, {
       cookie: researcherCookie,
       body: { body: 'Enumerators briefed for Ward 3.' }

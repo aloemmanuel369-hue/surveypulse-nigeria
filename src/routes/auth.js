@@ -17,10 +17,11 @@ function normalizeEmail(email) {
 }
 
 router.post('/register', (req, res) => {
-  const name = String(req.body?.name || '').trim();
-  const email = normalizeEmail(req.body?.email);
-  const password = String(req.body?.password || '');
-  const requestedRole = String(req.body?.role || 'researcher').trim().toLowerCase();
+  const body = req.body || {};
+  const name = String(body.name || '').trim();
+  const email = normalizeEmail(body.email);
+  const password = String(body.password || '');
+  const requestedRole = String(body.role || 'researcher').trim().toLowerCase();
 
   if (name.length < 2) {
     return res.status(400).json({ error: 'Name must be at least 2 characters' });
@@ -58,8 +59,9 @@ router.post('/register', (req, res) => {
 });
 
 router.post('/login', (req, res) => {
-  const email = normalizeEmail(req.body?.email);
-  const password = String(req.body?.password || '');
+  const body = req.body || {};
+  const email = normalizeEmail(body.email);
+  const password = String(body.password || '');
 
   if (!email || !password) {
     return res.status(400).json({ error: 'Email and password are required' });
