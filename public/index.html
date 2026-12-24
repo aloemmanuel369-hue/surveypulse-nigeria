@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SurveyPulse Nigeria ? Field Research Tracker</title>
+  <style>
+    :root { --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8; --accent: #10b981; --border: #334155; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.5rem; border-bottom: 1px solid var(--border); }
+    main { max-width: 1040px; margin: 1.5rem auto; padding: 0 1rem; display: grid; gap: 1.25rem; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1.25rem; }
+    .row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+    input, select, textarea, button { padding: 0.55rem 0.75rem; border-radius: 6px; border: 1px solid var(--border); background: #0f172a; color: var(--text); font: inherit; }
+    button { background: var(--accent); color: #052e16; font-weight: 600; border: none; cursor: pointer; }
+    button.secondary { background: #334155; color: var(--text); }
+    table { width: 100%; border-collapse: collapse; margin-top: 0.75rem; }
+    th, td { text-align: left; padding: 0.65rem; border-bottom: 1px solid var(--border); font-size: 0.92rem; }
+    .muted { color: var(--muted); font-size: 0.88rem; }
+    .hidden { display: none; }
+    #statusBanner { min-height: 1.2rem; color: #6ee7b7; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <strong>SurveyPulse Nigeria</strong>
+      <div class="muted">Field-research request &amp; RBAC console</div>
+    </div>
+    <div id="authBar" class="row"></div>
+  </header>
+
+  <main>
+    <div id="statusBanner"></div>
+
+    <section id="authCard" class="card">
+      <h2>Sign In or Register</h2>
+      <form id="authForm" class="row">
+        <input id="nameInput" type="text" placeholder="Full name (register)" />
+        <input id="emailInput" type="email" placeholder="Email" required />
+        <input id="passwordInput" type="password" placeholder="Password" required />
+        <select id="roleInput">
+          <option value="researcher">researcher</option>
+          <option value="owner">owner</option>
+        </select>
+        <button type="submit" data-mode="login">Login</button>
+        <button type="button" class="secondary" id="registerBtn">Register</button>
+      </form>
+      <p class="muted">Seeded demo accounts: <code>owner@surveypulse.ng</code> / <code>researcher@surveypulse.ng</code> (<code>Password123!</code>)</p>
+    </section>
+
+    <section id="createCard" class="card hidden">
+      <h2>New Research Request (Owner Only)</h2>
+      <form id="createForm" class="row">
+        <input id="titleInput" type="text" placeholder="Title" required />
+        <input id="lgaInput" type="text" placeholder="LGA / City (e.g. Ikeja, Lagos)" required />
+        <input id="sampleInput" type="number" min="1" placeholder="Sample size" required />
+        <input id="deadlineInput" type="date" required />
+        <button type="submit">Create Request</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="row" style="justify-content: space-between;">
+        <h2 style="margin:0;">Requests</h2>
+        <div class="row">
+          <select id="filterStatus">
+            <option value="">All statuses</option>
+            <option value="pending">pending</option>
+            <option value="assigned">assigned</option>
+            <option value="completed">completed</option>
+          </select>
+          <input id="filterLga" type="text" placeholder="Filter LGA/City" />
+          <button type="button" class="secondary" id="refreshBtn">Apply</button>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Title</th>
+            <th>LGA / City</th>
+            <th>Sample</th>
+            <th>Deadline</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="requestsBody"></tbody>
+      </table>
+    </section>
+
+    <section id="detailCard" class="card hidden">
+      <h2 id="detailTitle">Request Details</h2>
+      <p id="detailMeta" class="muted"></p>
+      <ul id="notesList"></ul>
+      <form id="noteForm" class="row">
+        <input id="noteInput" type="text" placeholder="Add field note..." style="flex:1; min-width:220px;" required />
+        <button type="submit">Post Note</button>
+      </form>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
